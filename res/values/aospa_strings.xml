@@ -248,4 +248,8 @@
     <string name="allow_app_downgrade_summary">Allow installing older versions of already installed applications</string>
     <string name="no_storage_restriction_title">No storage restriction</string>
     <string name="no_storage_restriction_summary">Allow full access to Android/data and Android/obb directories</string>
+
+    <!-- Wallpaper zoom -->
+    <string name="wallpaper_zoom_title">Wallpaper zoom</string>
+    <string name="wallpaper_zoom_summary">Turn off to show the wallpaper without extra zoom</string>
 </resources>
