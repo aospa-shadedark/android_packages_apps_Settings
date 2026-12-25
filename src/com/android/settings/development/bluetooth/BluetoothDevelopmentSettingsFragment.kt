@@ -149,7 +149,7 @@ class BluetoothDevelopmentSettingsFragment :
     override fun onBluetoothHDAudioEnabled(enabled: Boolean) {
         preferenceControllers
             .flatten()
-            .filterIsInstance<AbstractBluetoothDialogPreferenceController>()
+            .filterIsInstance<AbstractBluetoothPreferenceController>()
             .forEach { it.onHDAudioEnabled(enabled) }
     }
 

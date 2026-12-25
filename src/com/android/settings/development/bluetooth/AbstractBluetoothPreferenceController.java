@@ -82,6 +82,15 @@ public abstract class AbstractBluetoothPreferenceController extends
     }
 
     /**
+     * Callback method to notify preferences when the HD audio(optional codec) state is changed.
+     *
+     * @param enabled Is {@code true} when the setting is enabled.
+     */
+    public void onHDAudioEnabled(boolean enabled) {
+        // No-op by default
+    }
+
+    /**
      * Callback interface for this class to manipulate data from controller.
      */
     public interface Callback {

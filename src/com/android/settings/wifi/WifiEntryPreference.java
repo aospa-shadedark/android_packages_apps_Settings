@@ -65,6 +65,7 @@ public class WifiEntryPreference extends RestrictedPreference implements
 // QTI_BEGIN: 2024-04-13: WLAN: Wifi: Use WifiEntryPreferece from Settings implementation.
     private int mWifiStandard;
 // QTI_END: 2024-04-13: WLAN: Wifi: Use WifiEntryPreferece from Settings implementation.
+    private int mQcaWifiStandard;
     private boolean mShowX; // Shows the Wi-Fi signl icon of Pie+x when it's true.
     private CharSequence mContentDescription;
     private OnButtonClickListener mOnButtonClickListener;
@@ -211,9 +212,14 @@ public class WifiEntryPreference extends RestrictedPreference implements
                 mLevel = mWifiEntry.getLevel();
                 mWifiStandard = mWifiEntry.getWifiStandard();
                 mShowX = mWifiEntry.shouldShowXLevelIcon();
+                mQcaWifiStandard = mWifiEntry.getQcaWifiStandard();
 // QTI_END: 2024-09-12: WConnect/WLAN_3RDPARTY_GOOGLE: Settings: WiFi icon change for Saved Networks.
 // QTI_BEGIN: 2024-06-10: WLAN: Settings: Adding control to wifi standard display feature.
-                updateIcon(mShowX, mLevel, sIsWifiStandardDisplaySupported ? mWifiStandard : 0);
+                updateIcon(mShowX, mLevel,
+                        sIsWifiStandardDisplaySupported
+                                ? mWifiStandard : 0,
+                        sIsWifiStandardDisplaySupported
+                                ? mQcaWifiStandard : 0);
 // QTI_END: 2024-06-10: WLAN: Settings: Adding control to wifi standard display feature.
 // QTI_BEGIN: 2024-04-13: WLAN: Wifi: Use WifiEntryPreferece from Settings implementation.
                 notifyChanged();
@@ -293,16 +299,17 @@ public class WifiEntryPreference extends RestrictedPreference implements
     }
 
     @VisibleForTesting
-// QTI_BEGIN: 2024-04-13: WLAN: Wifi: Use WifiEntryPreferece from Settings implementation.
-    void updateIcon(boolean showX, int level, int standard) {
-// QTI_END: 2024-04-13: WLAN: Wifi: Use WifiEntryPreferece from Settings implementation.
+    // QTI_BEGIN: 2024-04-13: WLAN: Wifi: Use WifiEntryPreferece from Settings implementation.
+    void updateIcon(boolean showX, int level, int standard, int qcaWifiStandard) {
+    // QTI_END: 2024-04-13: WLAN: Wifi: Use WifiEntryPreferece from Settings implementation.
         if (level == -1) {
             setIcon(null);
             return;
         }
-// QTI_BEGIN: 2024-04-13: WLAN: Wifi: Use WifiEntryPreferece from Settings implementation.
-        setIconWithTint(mIconInjector.getIcon(showX, level, standard));
-// QTI_END: 2024-04-13: WLAN: Wifi: Use WifiEntryPreferece from Settings implementation.
+    // QTI_BEGIN: 2024-04-13: WLAN: Wifi: Use WifiEntryPreferece from Settings implementation.
+        setIconWithTint(mIconInjector.getIcon(showX, level, standard, qcaWifiStandard));
+    // QTI_END: 2024-04-13: WLAN: Wifi: Use WifiEntryPreferece from Settings implementation.
+
     }
 
     @VisibleForTesting
@@ -347,8 +354,9 @@ public class WifiEntryPreference extends RestrictedPreference implements
             mContext = context;
         }
 
-        public Drawable getIcon(boolean showX, int level, int standard) {
-            return mContext.getDrawable(WifiUtils.getInternetIconResource(level, showX, standard));
+        public Drawable getIcon(boolean showX, int level, int standard, int qcaWifiStandard) {
+            return mContext.getDrawable(WifiUtils.getInternetIconResource(
+                    level, showX, standard, qcaWifiStandard));
         }
     }
 

@@ -17,6 +17,7 @@
 
 package com.android.settings.slices;
 
+import static android.Manifest.permission.READ_SEARCH_INDEXABLES;
 import static android.content.ContentResolver.SCHEME_CONTENT;
 import static android.content.pm.PackageManager.PERMISSION_DENIED;
 import static android.content.pm.PackageManager.PERMISSION_GRANTED;
@@ -42,6 +43,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.Resources.Theme;
 import android.net.Uri;
+import android.os.Bundle;
 import android.os.StrictMode;
 import android.provider.Settings;
 import android.provider.SettingsSlicesContract;
@@ -717,6 +719,82 @@ public class SettingsSliceProviderTest {
         mPackageManager.setPackagesForUid(123, new String[]{"com.android.settings.intelligence"});
 
         assertThat(mProvider.isPrivateSlicesNeeded(uri)).isFalse();
+    }
+
+    @Test
+    public void call_bindSlice_withReadSearchIndexablesPermission_grantsPermission() {
+        final Uri uri = Uri.parse("content://com.android.settings.slices/test");
+        final String callingPackage = "com.android.settings.intelligence";
+        final int callingUid = 12345;
+        ShadowBinder.setCallingUid(callingUid);
+        mPackageManager.setPackagesForUid(callingUid, new String[]{callingPackage});
+        when(mManager.checkSlicePermission(eq(uri), anyInt(), eq(callingUid)))
+                .thenReturn(PERMISSION_DENIED);
+        doReturn(PERMISSION_GRANTED).when(mContext).checkPermission(
+                eq(READ_SEARCH_INDEXABLES), anyInt(), eq(callingUid));
+
+        final Bundle extras = new Bundle();
+        extras.putParcelable("slice_uri", uri);
+        mProvider.call("bind_slice", null, extras);
+
+        verify(mManager).grantSlicePermission(callingPackage, uri);
+    }
+
+    @Test
+    public void call_bindSlice_withoutReadSearchIndexablesPermission_doesNotGrantPermission() {
+        final Uri uri = Uri.parse("content://com.android.settings.slices/test");
+        final String callingPackage = "android.permission.READ_SEARCH_INDEXABLES";
+        final int callingUid = 12345;
+        ShadowBinder.setCallingUid(callingUid);
+        mPackageManager.setPackagesForUid(callingUid, new String[]{callingPackage});
+        when(mManager.checkSlicePermission(eq(uri), anyInt(), eq(callingUid)))
+                .thenReturn(PERMISSION_DENIED);
+        doReturn(PERMISSION_DENIED).when(mContext).checkPermission(
+                eq(READ_SEARCH_INDEXABLES), anyInt(), eq(callingUid));
+
+        final Bundle extras = new Bundle();
+        extras.putParcelable("slice_uri", uri);
+        mProvider.call("bind_slice", null, extras);
+
+        verify(mManager, never()).grantSlicePermission(anyString(), any(Uri.class));
+    }
+
+    @Test
+    public void call_bindSlice_alreadyHasSlicePermission_doesNotRegrant() {
+        final Uri uri = Uri.parse("content://com.android.settings.slices/test");
+        final String callingPackage = "com.android.settings.intelligence";
+        final int callingUid = 12345;
+        ShadowBinder.setCallingUid(callingUid);
+        mPackageManager.setPackagesForUid(callingUid, new String[]{callingPackage});
+        when(mManager.checkSlicePermission(eq(uri), anyInt(), eq(callingUid)))
+                .thenReturn(PERMISSION_GRANTED);
+
+        final Bundle extras = new Bundle();
+        extras.putParcelable("slice_uri", uri);
+        mProvider.call("bind_slice", null, extras);
+
+        verify(mManager, never()).grantSlicePermission(anyString(), any(Uri.class));
+    }
+
+    @Test
+    public void call_mapSlice_withReadSearchIndexablesPermission_grantsPermission() {
+        final Uri uri = Uri.parse("content://com.android.settings.slices/action/test");
+        final Intent intent = new Intent("com.android.settings.action.TEST");
+        doReturn(uri).when(mProvider).onMapIntentToUri(intent);
+        final String callingPackage = "com.android.settings.intelligence";
+        final int callingUid = 12345;
+        ShadowBinder.setCallingUid(callingUid);
+        mPackageManager.setPackagesForUid(callingUid, new String[]{callingPackage});
+        when(mManager.checkSlicePermission(eq(uri), anyInt(), eq(callingUid)))
+                .thenReturn(PERMISSION_DENIED);
+        doReturn(PERMISSION_GRANTED).when(mContext).checkPermission(
+                eq(READ_SEARCH_INDEXABLES), anyInt(), eq(callingUid));
+
+        final Bundle extras = new Bundle();
+        extras.putParcelable("slice_intent", intent);
+        mProvider.call("map_slice", null, extras);
+
+        verify(mManager).grantSlicePermission(callingPackage, uri);
     }
 
     private static SliceData getMockData() {

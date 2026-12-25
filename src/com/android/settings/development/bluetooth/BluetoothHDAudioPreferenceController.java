@@ -75,6 +75,22 @@ public class BluetoothHDAudioPreferenceController extends AbstractBluetoothPrefe
     }
 
     @Override
+    public void onHDAudioEnabled(boolean enabled) {
+        // The switch is intentionally disabled in onPreferenceChange() to debounce rapid
+        // toggles while the Bluetooth process applies the preference. When SBC is already the
+        // active mandatory codec at highest priority, disabling HD audio early-returns in the
+        // stack and no ACTION_CODEC_CONFIG_CHANGED broadcast is sent, so updateState() is never
+        // retriggered and the switch would stay "frozen" until the page is reopened. Refresh the
+        // preference here from the authoritative service state to re-enable the switch in place.
+        Log.d(TAG, "onHDAudioEnabled: enabled=" + enabled);
+        if (mPreference == null) {
+            Log.e(TAG, "onHDAudioEnabled: preference is null");
+            return;
+        }
+        updateState(mPreference);
+    }
+
+    @Override
     public boolean onPreferenceChange(Preference preference, Object newValue) {
         final BluetoothA2dp bluetoothA2dp = mBluetoothA2dp;
         if (bluetoothA2dp == null) {
@@ -99,8 +115,12 @@ public class BluetoothHDAudioPreferenceController extends AbstractBluetoothPrefe
         } else {
             bluetoothA2dp.disableOptionalCodecs(activeDevice);
         }
-        mCallback.onBluetoothHDAudioEnabled(enabled);
+        // Debounce rapid re-toggles first, then notify controllers. The callback dispatch is
+        // synchronous and reaches this controller's onHDAudioEnabled(), which calls updateState()
+        // to re-enable the switch in place. Keeping setEnabled(false) before the dispatch ensures
+        // the final enablement is driven by updateState() rather than being clobbered afterwards.
         preference.setEnabled(false);
+        mCallback.onBluetoothHDAudioEnabled(enabled);
         return true;
     }
 }

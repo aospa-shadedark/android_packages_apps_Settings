@@ -108,16 +108,6 @@ public class WifiHotspotSecurityViewModel extends AndroidViewModel {
             if (entry.getKey() == SECURITY_TYPE_WPA3_OWE &&
                 securityType == SECURITY_TYPE_WPA3_OWE_TRANSITION) {
                 entry.getValue().mIsChecked = true;
-// QTI_END: 2024-03-07: WLAN: Tethering: Enable configuration of Enhanced Open (OWE) Security mode.
-            } else if (mCurrentSpeedType != null && mCurrentSpeedType == SPEED_2GHZ_6GHZ) {
-                if (entry.getKey() == SECURITY_TYPE_OPEN && securityType == SECURITY_TYPE_WPA3_OWE) {
-                    entry.getValue().mIsChecked = true;
-                } else if (entry.getKey() == SECURITY_TYPE_WPA3_OWE) {
-                    entry.getValue().mIsChecked = false;
-                } else {
-                    entry.getValue().mIsChecked = entry.getKey().equals(securityType);
-                }
-// QTI_BEGIN: 2024-03-07: WLAN: Tethering: Enable configuration of Enhanced Open (OWE) Security mode.
             } else {
                 entry.getValue().mIsChecked = entry.getKey().equals(securityType);
             }
@@ -138,7 +128,7 @@ public class WifiHotspotSecurityViewModel extends AndroidViewModel {
             allowedSecurityTypes.add(SECURITY_TYPE_WPA3_OWE);
         } else if (speedType == SPEED_2GHZ_6GHZ) {
             allowedSecurityTypes.add(SECURITY_TYPE_WPA3_SAE);
-            allowedSecurityTypes.add(SECURITY_TYPE_OPEN);
+            allowedSecurityTypes.add(SECURITY_TYPE_WPA3_OWE);
             if (mWifiHotspotRepository.isWpa3TransitionAllowedFor2g6gDbs()) {
                 allowedSecurityTypes.add(SECURITY_TYPE_WPA3_SAE_TRANSITION);
             }
